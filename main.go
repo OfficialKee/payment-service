@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"strings"
@@ -82,7 +83,7 @@ func (s PaymentService) Create(
 	}
 
 	if err := s.repository.Save(ctx, payment); err != nil {
-		return Payment{}, err
+		return Payment{}, fmt.Errorf("Save Payment, %w:", err)
 	}
 
 	return payment, nil
