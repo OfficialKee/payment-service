@@ -32,3 +32,32 @@ func TestCreatePaymentStorageFailure(t *testing.T) {
 		t.Errorf("unexpected response body: %s", got)
 	}
 }
+
+func TestInvalidJSON(t *testing.T) {
+	handler := Handler{
+		service: PaymentService{repository: failingRepository{}},
+	}
+	req := httptest.NewRequest(http.MethodPost, "/payments", strings.NewReader("invalid json"))
+	rec := httptest.NewRecorder()
+
+	handler.CreatePayment(rec, req)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400", rec.Code)
+	}
+}
+
+func TestInvalidClientReference(t *testing.T) {
+	handler := Handler{
+		service: PaymentService{repository: failingRepository{}},
+	}
+	body := `{"amount_cents":1250,"currency":"USD","client_reference":""}`
+	req := httptest.NewRequest(http.MethodPost, "/payments", strings.NewReader(body))
+	rec := httptest.NewRecorder()
+
+	handler.CreatePayment(rec, req)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400", rec.Code)
+	}
+}
