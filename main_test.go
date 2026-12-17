@@ -63,4 +63,8 @@ func TestInvalidClientReference(t *testing.T) {
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want 400", rec.Code)
 	}
+
+	if got := strings.TrimSpace(rec.Body.String()); got != `{"error":"invalid client reference"}` {
+		t.Errorf("unexpected response body: %s", got)
+	}
 }
