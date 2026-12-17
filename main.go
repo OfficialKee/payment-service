@@ -83,7 +83,7 @@ func (s PaymentService) Create(
 	}
 
 	if err := s.repository.Save(ctx, payment); err != nil {
-		return Payment{}, fmt.Errorf("Save Payment, %w:", err)
+		return Payment{}, fmt.Errorf("Save Payment: %w", err)
 	}
 
 	return payment, nil
