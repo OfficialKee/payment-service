@@ -45,13 +45,16 @@ func TestInvalidJSON(t *testing.T) {
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want 400", rec.Code)
 	}
+	if got := strings.TrimSpace(rec.Body.String()); got != `{"error":"invalid JSON request"}` {
+		t.Errorf("unexpected response body: %s", got)
+	}
 }
 
 func TestInvalidClientReference(t *testing.T) {
 	handler := Handler{
 		service: PaymentService{repository: failingRepository{}},
 	}
-	body := `{"amount_cents":1250,"currency":"USD","client_reference":""}`
+	body := `{"amount_cents":1250,"currency":"USD","client_reference":" "}`
 	req := httptest.NewRequest(http.MethodPost, "/payments", strings.NewReader(body))
 	rec := httptest.NewRecorder()
 
